@@ -1,8 +1,11 @@
 package com.yzl.it.service.impl;
 
+import com.yzl.it.exception.ResourceNotFoundException;
 import com.yzl.it.model.JobPosting;
 import com.yzl.it.repository.JobPostingRepository;
 import com.yzl.it.service.JobPostingService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +14,8 @@ import java.util.Optional;
 
 @Service
 public class JobPostingServiceImpl implements JobPostingService {
+
+    private static final Logger logger = LoggerFactory.getLogger(JobPostingServiceImpl.class);
     
     private final JobPostingRepository jobPostingRepository;
     
@@ -36,30 +41,28 @@ public class JobPostingServiceImpl implements JobPostingService {
     
     @Override
     public JobPosting updateJobPosting(Long id, JobPosting jobPosting) {
-        Optional<JobPosting> existingJob = jobPostingRepository.findById(id);
-        if (existingJob.isPresent()) {
-            JobPosting updatedJob = existingJob.get();
-            updatedJob.setCompanyName(jobPosting.getCompanyName());
-            updatedJob.setJobTitle(jobPosting.getJobTitle());
-            updatedJob.setSalary(jobPosting.getSalary());
-            updatedJob.setRequirements(jobPosting.getRequirements());
-            updatedJob.setLocation(jobPosting.getLocation());
-            updatedJob.setDescription(jobPosting.getDescription());
-            updatedJob.setApplicationDate(jobPosting.getApplicationDate());
-            updatedJob.setStatus(jobPosting.getStatus());
-            updatedJob.setNotes(jobPosting.getNotes());
-            return jobPostingRepository.save(updatedJob);
-        }
-        throw new RuntimeException("Job posting not found with id: " + id);
+        JobPosting existingJob = jobPostingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("JobPosting", "id", id));
+        existingJob.setCompanyName(jobPosting.getCompanyName());
+        existingJob.setJobTitle(jobPosting.getJobTitle());
+        existingJob.setSalary(jobPosting.getSalary());
+        existingJob.setRequirements(jobPosting.getRequirements());
+        existingJob.setLocation(jobPosting.getLocation());
+        existingJob.setDescription(jobPosting.getDescription());
+        existingJob.setApplicationDate(jobPosting.getApplicationDate());
+        existingJob.setStatus(jobPosting.getStatus());
+        existingJob.setNotes(jobPosting.getNotes());
+        logger.info("Updated job posting with id: {}", id);
+        return jobPostingRepository.save(existingJob);
     }
     
     @Override
     public void deleteJobPosting(Long id) {
-        if (jobPostingRepository.existsById(id)) {
-            jobPostingRepository.deleteById(id);
-        } else {
-            throw new RuntimeException("Job posting not found with id: " + id);
+        if (!jobPostingRepository.existsById(id)) {
+            throw new ResourceNotFoundException("JobPosting", "id", id);
         }
+        jobPostingRepository.deleteById(id);
+        logger.info("Deleted job posting with id: {}", id);
     }
     
     @Override

@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDate;
 
 // 更新注释
@@ -14,8 +15,11 @@ public class JobPosting {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
-    private String companyName;  // 企业名称
-    private String jobTitle;     // 岗位名称
+    @NotBlank(message = "Company name is required")
+    private String companyName;
+
+    @NotBlank(message = "Job title is required")
+    private String jobTitle;
     private String salary;       // 薪资
     private String requirements; // 具体要求
     private String location;     // 工作地点
