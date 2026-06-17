@@ -1,5 +1,6 @@
 package com.yzl.it.controller;
 
+import com.yzl.it.dto.ApiResponse;
 import com.yzl.it.model.JobPosting;
 import com.yzl.it.service.JobPostingService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,53 +21,41 @@ public class JobPostingController {
         this.jobPostingService = jobPostingService;
     }
     
-    // 添加新岗位
     @PostMapping
-    public ResponseEntity<JobPosting> addJobPosting(@RequestBody JobPosting jobPosting) {
+    public ResponseEntity<ApiResponse<JobPosting>> addJobPosting(@RequestBody JobPosting jobPosting) {
         JobPosting savedJob = jobPostingService.addJobPosting(jobPosting);
-        return new ResponseEntity<>(savedJob, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(savedJob));
     }
     
-    // 获取所有岗位
     @GetMapping
-    public ResponseEntity<List<JobPosting>> getAllJobPostings() {
+    public ResponseEntity<ApiResponse<List<JobPosting>>> getAllJobPostings() {
         List<JobPosting> jobs = jobPostingService.getAllJobPostings();
-        return ResponseEntity.ok(jobs);
+        return ResponseEntity.ok(ApiResponse.success(jobs));
     }
     
-    // 根据ID获取岗位
     @GetMapping("/{id}")
-    public ResponseEntity<JobPosting> getJobPostingById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<JobPosting>> getJobPostingById(@PathVariable Long id) {
         return jobPostingService.getJobPostingById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+                .map(job -> ResponseEntity.ok(ApiResponse.success(job)))
+                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(ApiResponse.error("Job posting not found with id: " + id)));
     }
     
-    // 更新岗位信息
     @PutMapping("/{id}")
-    public ResponseEntity<JobPosting> updateJobPosting(@PathVariable Long id, @RequestBody JobPosting jobPosting) {
-        try {
-            JobPosting updatedJob = jobPostingService.updateJobPosting(id, jobPosting);
-            return ResponseEntity.ok(updatedJob);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<ApiResponse<JobPosting>> updateJobPosting(@PathVariable Long id, @RequestBody JobPosting jobPosting) {
+        JobPosting updatedJob = jobPostingService.updateJobPosting(id, jobPosting);
+        return ResponseEntity.ok(ApiResponse.success(updatedJob));
     }
     
-    // 删除岗位
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteJobPosting(@PathVariable Long id) {
-        try {
-            jobPostingService.deleteJobPosting(id);
-            return ResponseEntity.noContent().build();
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<ApiResponse<Void>> deleteJobPosting(@PathVariable Long id) {
+        jobPostingService.deleteJobPosting(id);
+        return ResponseEntity.ok(ApiResponse.success("Job posting deleted successfully", null));
     }
     
-    // 搜索接口
     @GetMapping("/search")
-    public ResponseEntity<List<JobPosting>> searchJobPostings(
+    public ResponseEntity<ApiResponse<List<JobPosting>>> searchJobPostings(
             @RequestParam(required = false) String companyName,
             @RequestParam(required = false) String jobTitle,
             @RequestParam(required = false) String status) {
@@ -85,6 +74,6 @@ public class JobPostingController {
             results = jobPostingService.getAllJobPostings();
         }
         
-        return ResponseEntity.ok(results);
+        return ResponseEntity.ok(ApiResponse.success(results));
     }
 }
