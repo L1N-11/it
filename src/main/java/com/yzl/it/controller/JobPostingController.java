@@ -2,6 +2,7 @@ package com.yzl.it.controller;
 
 import com.yzl.it.model.JobPosting;
 import com.yzl.it.service.JobPostingService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +23,7 @@ public class JobPostingController {
     
     // 添加新岗位
     @PostMapping
-    public ResponseEntity<JobPosting> addJobPosting(@RequestBody JobPosting jobPosting) {
+    public ResponseEntity<JobPosting> addJobPosting(@Valid @RequestBody JobPosting jobPosting) {
         JobPosting savedJob = jobPostingService.addJobPosting(jobPosting);
         return new ResponseEntity<>(savedJob, HttpStatus.CREATED);
     }
@@ -44,7 +45,7 @@ public class JobPostingController {
     
     // 更新岗位信息
     @PutMapping("/{id}")
-    public ResponseEntity<JobPosting> updateJobPosting(@PathVariable Long id, @RequestBody JobPosting jobPosting) {
+    public ResponseEntity<JobPosting> updateJobPosting(@PathVariable Long id, @Valid @RequestBody JobPosting jobPosting) {
         try {
             JobPosting updatedJob = jobPostingService.updateJobPosting(id, jobPosting);
             return ResponseEntity.ok(updatedJob);

@@ -259,6 +259,14 @@
     </div>
 
     <script>
+        // HTML转义，防止XSS攻击
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(text));
+            return div.innerHTML;
+        }
+
         // 获取岗位列表
         function loadJobs(searchParams = {}) {
             // 根据是否有搜索参数决定调用哪个接口
@@ -296,27 +304,27 @@
                             jobCard.innerHTML = `
                                 <div class="card h-100">
                                     <div class="card-header d-flex justify-content-between align-items-center bg-white border-bottom">
-                                        <span class="badge ${statusClass}">${job.status || '待处理'}</span>
+                                        <span class="badge ${statusClass}">${escapeHtml(job.status) || '待处理'}</span>
                                         <div>
-                                            <button class="btn btn-outline-primary btn-sm me-1" onclick="editJob(${job.id})"><i class="bi bi-pencil"></i></button>
-                                            <button class="btn btn-outline-danger btn-sm" onclick="deleteJob(${job.id})"><i class="bi bi-trash"></i></button>
+                                            <button class="btn btn-outline-primary btn-sm me-1" onclick="editJob(${Number(job.id)})"><i class="bi bi-pencil"></i></button>
+                                            <button class="btn btn-outline-danger btn-sm" onclick="deleteJob(${Number(job.id)})"><i class="bi bi-trash"></i></button>
                                         </div>
                                     </div>
                                     <div class="card-body">
-                                        <h3 class="h5 card-title mb-1">${job.jobTitle}</h3>
-                                        <p class="text-primary mb-2">${job.companyName}</p>
+                                        <h3 class="h5 card-title mb-1">${escapeHtml(job.jobTitle)}</h3>
+                                        <p class="text-primary mb-2">${escapeHtml(job.companyName)}</p>
                                         <div class="d-flex align-items-center text-muted mb-2">
-                                            <i class="bi bi-cash me-2"></i>${job.salary || '薪资面议'}
+                                            <i class="bi bi-cash me-2"></i>${escapeHtml(job.salary) || '薪资面议'}
                                         </div>
                                         <div class="d-flex align-items-center text-muted mb-3">
-                                            <i class="bi bi-geo-alt me-2"></i>${job.location || '未指定'}
+                                            <i class="bi bi-geo-alt me-2"></i>${escapeHtml(job.location) || '未指定'}
                                         </div>
                                         <div class="mb-3">
                                             <h4 class="h6 mb-1">岗位要求：</h4>
-                                            <p class="text-sm text-muted line-clamp-3">${job.requirements || '暂无要求信息'}</p>
+                                            <p class="text-sm text-muted line-clamp-3">${escapeHtml(job.requirements) || '暂无要求信息'}</p>
                                         </div>
                                         ${job.applicationDate ? `<p class="text-xs text-muted mt-2">申请日期：${formatDate(job.applicationDate)}</p>` : ''}
-                                        ${job.notes ? `<p class="text-xs text-muted mt-1">备注：${job.notes}</p>` : ''}
+                                        ${job.notes ? `<p class="text-xs text-muted mt-1">备注：${escapeHtml(job.notes)}</p>` : ''}
                                     </div>
                                 </div>
                             `;

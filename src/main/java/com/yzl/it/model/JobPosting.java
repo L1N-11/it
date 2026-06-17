@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 // 更新注释
@@ -14,14 +16,32 @@ public class JobPosting {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    @NotBlank(message = "企业名称不能为空")
+    @Size(max = 255, message = "企业名称不能超过255个字符")
     private String companyName;  // 企业名称
+
+    @NotBlank(message = "岗位名称不能为空")
+    @Size(max = 255, message = "岗位名称不能超过255个字符")
     private String jobTitle;     // 岗位名称
+
+    @Size(max = 100, message = "薪资信息不能超过100个字符")
     private String salary;       // 薪资
+
+    @Size(max = 2000, message = "具体要求不能超过2000个字符")
     private String requirements; // 具体要求
+
+    @Size(max = 255, message = "工作地点不能超过255个字符")
     private String location;     // 工作地点
+
+    @Size(max = 5000, message = "岗位描述不能超过5000个字符")
     private String description;  // 岗位描述
+
     private LocalDate applicationDate; // 申请日期
+
+    @Size(max = 50, message = "状态不能超过50个字符")
     private String status;       // 申请状态（如：待处理、已投递、面试中、已录用、已拒绝）
+
+    @Size(max = 1000, message = "备注信息不能超过1000个字符")
     private String notes;        // 备注信息
     
     // Getters and Setters
